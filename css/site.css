@@ -78,6 +78,8 @@ a:focus-visible,
 .capitulo__letra,
 .directo__fecha,
 .banda__titulo,
+.redes__titulo,
+.red__nombre,
 .pie__correo {
   font-family: var(--titulos);
   font-style: italic;
@@ -601,6 +603,85 @@ a:focus-visible,
   .banda__texto { grid-column: 2; grid-row: 1 / span 2; padding-top: 0.75rem; }
 }
 
+/* ---------- Redes ----------
+   Cierre de la página: llevar a la gente a Instagram o a Spotify.
+   Cada fila entera es el enlace, para que sea fácil de tocar. */
+
+.redes {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  padding: var(--seccion) var(--margen);
+  border-top: 1px solid color-mix(in oklab, var(--papel) 12%, transparent);
+}
+
+.redes__titulo {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.redes__lista {
+  border-top: 1px solid color-mix(in oklab, var(--papel) 18%, transparent);
+}
+
+.red {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nombre nombre"
+    "detalle accion";
+  align-items: baseline;
+  gap: 0.6rem 1.5rem;
+  padding-block: 1.5rem 1.75rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--papel) 18%, transparent);
+  text-decoration: none;
+}
+.red:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 4px;
+}
+
+.red__nombre {
+  grid-area: nombre;
+  font-size: clamp(3rem, 1.4rem + 7.5vw, 8.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  transition: color 200ms ease-out;
+}
+
+.red__detalle {
+  grid-area: detalle;
+  color: var(--papel-suave);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.red__accion {
+  grid-area: accion;
+  color: var(--oro);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-thickness 160ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .red:hover .red__nombre { color: var(--oro); }
+  .red:hover .red__accion { text-decoration-thickness: 2px; }
+}
+
+@media (min-width: 60em) {
+  .red {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) auto;
+    grid-template-areas: "nombre detalle accion";
+    align-items: center;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    padding-block: 1.75rem 2rem;
+  }
+}
+
 /* ---------- Pie ---------- */
 
 .pie {
@@ -614,7 +695,7 @@ a:focus-visible,
 
 .pie__contacto p { color: var(--papel-suave); font-size: 0.9375rem; }
 .pie__correo {
-  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem);
+  font-size: clamp(1.0625rem, 0.7rem + 2vw, 1.875rem);
   text-decoration-color: var(--oro);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
