@@ -716,9 +716,25 @@ a:focus-visible,
 }
 .pie__enlaces span { color: var(--papel-suave); }
 
-.pie__firma {
+.pie__final {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
   color: var(--papel-suave);
   font-size: 0.8125rem;
+}
+.pie__credito {
+  display: inline-block;
+  padding-block: 0.4rem;
+  text-decoration-color: color-mix(in oklab, var(--oro) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: color 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pie__credito:hover { color: var(--papel); }
 }
 
 @media (min-width: 60em) {
@@ -729,5 +745,5 @@ a:focus-visible,
   }
   .pie__isotipo { grid-row: 1 / span 2; align-self: start; }
   .pie__enlaces { justify-self: end; }
-  .pie__firma { grid-column: 2 / -1; }
+  .pie__final { grid-column: 2 / -1; }
 }
