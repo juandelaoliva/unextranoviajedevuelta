@@ -1,30 +1,41 @@
 /* Un extraño viaje de vuelta — estilos
-   Colores y tipografía de la identidad de marca:
-   negro, dorado y Baskerville (Libre Baskerville en web), como en la identidad del diseñador. */
+   Colores de la identidad del diseñador (negro y dorado). Tipografía heredada de
+   Perdido Godot: Fraunces fina en cursiva para los títulos e Inter para el texto.
+   El logotipo es un SVG y no depende de estas fuentes. */
 
 @font-face {
-  font-family: "Libre Baskerville";
-  src: url("../assets/fonts/libre-baskerville.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
+  font-family: "Fraunces";
+  src: url("../assets/fonts/fraunces-italic.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: "Libre Baskerville";
-  src: url("../assets/fonts/libre-baskerville-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
+  font-family: "Inter";
+  src: url("../assets/fonts/inter.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
   font-display: swap;
+}
+
+/* Avance del scroll al salir de la portada: 0 arriba del todo, 1 cuando ya no se ve.
+   Lo mueve una animación ligada al scroll (o js/site.js en navegadores sin ella). */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 :root {
   --negro: #121212;
   --oro: #f9b233;
   --papel: #f2f0eb;
-  --papel-suave: color-mix(in oklab, var(--papel) 72%, var(--negro));
+  --papel-suave: color-mix(in oklab, var(--papel) 70%, var(--negro));
   --margen: clamp(1.25rem, 5vw, 4.5rem);
   --seccion: clamp(5rem, 11vw, 9.5rem);
-  --serif: "Libre Baskerville", Baskerville, "Baskerville Old Face", Georgia, serif;
+  --titulos: "Fraunces", Georgia, "Times New Roman", serif;
+  --texto: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --salida: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: dark;
 }
 
@@ -41,9 +52,9 @@ body {
   margin: 0;
   background: var(--negro);
   color: var(--papel);
-  font-family: var(--serif);
-  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
-  line-height: 1.7;
+  font-family: var(--texto);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  line-height: 1.65;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -62,51 +73,118 @@ a:focus-visible,
 
 ::selection { background: var(--oro); color: var(--negro); }
 
-/* ---------- Portada: el viajero, los cuatro y el logotipo ----------
-   Cada músico es un recorte con transparencia. Para que los cuatro salgan a
-   la misma escala, se coloca cada imagen a partir de su cabeza:
+/* Títulos: Fraunces fina en cursiva, como en Perdido Godot */
+.capitulo__titulo,
+.capitulo__letra,
+.directo__fecha,
+.banda__titulo,
+.pie__correo {
+  font-family: var(--titulos);
+  font-style: italic;
+  font-weight: 300;
+}
+
+/* Etiqueta pequeña («Capítulo I») */
+.capitulo__numero {
+  color: var(--oro);
+  font-family: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* ---------- Portada ----------
+   Una escena a pantalla completa que se queda fija mientras se hace scroll
+   (solo si el sistema no pide reducir el movimiento; si lo pide, se ve la
+   escena final sin recorrido). El recorrido:
+     1. el viajero y el logotipo, grande y centrado;
+     2. el logotipo sube a su sitio y entran los músicos, primero la fila de
+        atrás (batería y guitarra) y luego la de delante (voz y guitarra);
+     3. la escena completa se queda un momento y sigue la página.
+
+   Capas, de atrás adelante: el viajero, la fila de atrás, la fila de delante,
+   el fundido a negro y el logotipo.
+
+   Cada músico es un recorte con transparencia. Para que los cuatro salgan a la
+   misma escala, cada imagen se coloca a partir de su cabeza:
      --hw   ancho de la cabeza / ancho de la imagen
      --hcx  centro de la cabeza / ancho de la imagen
      --hty  parte de arriba de la cabeza / ancho de la imagen
-   y la escena decide dónde va cada cabeza (--cx), a qué altura (--linea)
-   y de qué tamaño (--cabeza × --s). Todo en cqw (ancho de la escena). */
+   y la escena decide dónde va cada cabeza (--cx, --y) y su tamaño (--cabeza × --s).
+   cqw y cqh son el ancho y el alto de la escena. */
 
 .portada {
   position: relative;
-  overflow: hidden;
-  background: #0b0b0b;
-}
-.portada::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 2;
-  height: 32%;
-  background: linear-gradient(to bottom, rgb(18 18 18 / 0), var(--negro));
-  pointer-events: none;
+  height: 100vh;
+  height: 100svh;
+  min-height: 22rem;
 }
 
-.portada__foto,
+.portada__escenario {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100vh;
+  height: 100svh;
+  min-height: 22rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--negro);
+}
+.portada__escenario > *,
+.portada__escenario::before,
+.portada__escenario::after { grid-area: 1 / 1; }
+
+.portada__foto { position: relative; }
 .portada__foto img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.portada__foto img {
   object-fit: cover;
   object-position: 46% 50%;
-  filter: brightness(0.72);
+  filter: brightness(0.66);
+}
+
+/* Fundido a negro por abajo, donde acaban los músicos */
+.portada__escenario::before {
+  content: "";
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgb(18 18 18 / 0) 66%,
+    rgb(18 18 18 / 0.5) 83%,
+    rgb(18 18 18 / 0.9) 94%,
+    var(--negro));
+}
+/* Un poco de sombra arriba, para el logotipo */
+.portada__escenario::after {
+  content: "";
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(18 18 18 / 0.5), rgb(18 18 18 / 0) 28%);
 }
 
 .escena {
-  --cabeza: 21cqw;
-  --linea: 52cqw;
   position: relative;
-  aspect-ratio: 0.98;
-  max-width: 105rem;
+  z-index: 1;
+  width: 100%;
+  max-width: 110rem;
   margin-inline: auto;
-  container-type: inline-size;
+  container-type: size;
+  overflow-y: clip;
+
+  --cabeza: min(24cqw, 14cqh);
+  /* los cuerpos acaban por debajo del borde: el fundido lo tapa */
+  --atras: calc(100cqh - 4.6 * var(--cabeza));
+  --delante: calc(var(--atras) + 1.3 * var(--cabeza));
+  --marca: min(54cqw, 28cqh);
+  /* el logotipo, centrado en el hueco que queda por encima de las cabezas */
+  --marca-top: max(1.25rem, calc((var(--atras) - var(--marca) * 0.851) / 2));
 }
 
 .musico {
@@ -114,48 +192,145 @@ a:focus-visible,
   position: absolute;
   width: var(--ancho);
   left: calc(var(--cx) - var(--hcx) * var(--ancho));
-  top: calc(var(--linea) + var(--dy, 0cqw) - var(--hty) * var(--ancho));
+  top: calc(var(--y) - var(--hty) * var(--ancho));
 }
-.musico img { width: 100%; height: auto; }
+.musico img {
+  width: 100%;
+  height: auto;
+  /* Cada recorte se funde por abajo para que no se vea dónde acaba la foto */
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+}
+/* Bordes laterales cortados en la foto original: también se funden */
+.musico--1 img,
+.musico--2 img {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to bottom, #000 68%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to bottom, #000 68%, transparent 98%);
+  mask-composite: intersect;
+}
+.musico--3 img {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 8%), linear-gradient(to bottom, #000 68%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, transparent, #000 8%), linear-gradient(to bottom, #000 68%, transparent 98%);
+  mask-composite: intersect;
+}
 
-.musico--1 { --hw: 0.339; --hcx: 0.423; --hty: 0.335; --cx: 19cqw; --s: 1.3; --dy: 3cqw; z-index: 1; }
-.musico--2 { --hw: 0.292; --hcx: 0.541; --hty: 0.372; --cx: 42cqw; z-index: 0; }
-.musico--3 { --hw: 0.227; --hcx: 0.546; --hty: 0.248; --cx: 63cqw; z-index: 0; }
-.musico--4 { --hw: 0.319; --hcx: 0.502; --hty: 0.143; --cx: 85cqw; --s: 1.05; z-index: 1; }
+.musico--1 { --hw: 0.339; --hcx: 0.423; --hty: 0.335; z-index: 1; }
+.musico--2 { --hw: 0.292; --hcx: 0.541; --hty: 0.372; z-index: 0; }
+.musico--3 { --hw: 0.227; --hcx: 0.546; --hty: 0.248; z-index: 0; }
+.musico--4 { --hw: 0.319; --hcx: 0.502; --hty: 0.143; z-index: 1; }
+
+/* Dos filas, como en una foto de grupo: atrás, batería y guitarra en el centro;
+   delante, voz y guitarra a los lados */
+.musico--2 { --cx: 35cqw; --s: 0.84; --y: var(--atras); }
+.musico--3 { --cx: 66cqw; --s: 0.84; --y: calc(var(--atras) + 0.12 * var(--cabeza)); }
+.musico--1 { --cx: 19cqw; --s: 1.2; --y: var(--delante); }
+.musico--4 { --cx: 84cqw; --s: 1.06; --y: calc(var(--delante) - 0.25 * var(--cabeza)); }
 
 .portada__marca {
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 6cqw;
-  width: 42cqw;
-  transform: translateX(-50%);
+  top: var(--marca-top);
+  width: var(--marca);
+  margin-left: calc(var(--marca) / -2);
 }
 
-@media (min-width: 44em) {
+/* Escritorio y pantallas apaisadas: más aire entre los cuatro */
+@media (min-width: 48em) and (min-aspect-ratio: 5/4) {
   .escena {
-    --cabeza: 8.6cqw;
-    --linea: 10cqw;
-    aspect-ratio: 2.6;
+    --cabeza: min(8.6cqw, 14.5cqh);
+    --marca: min(20cqw, 26cqh);
   }
-  .musico--1 { --cx: 42cqw; --s: 1.35; --dy: 6cqw; }
-  .musico--2 { --cx: 57cqw; }
-  .musico--3 { --cx: 72cqw; }
-  .musico--4 { --cx: 88cqw; --s: 1.1; --dy: 3.5cqw; }
-  .portada__marca {
-    left: 6cqw;
-    top: 7cqw;
-    width: 19cqw;
-    transform: none;
-  }
+  .musico--2 { --cx: 41cqw; --s: 0.9; }
+  .musico--3 { --cx: 60cqw; --s: 0.9; }
+  .musico--1 { --cx: 25cqw; --s: 1.2; }
+  .musico--4 { --cx: 76cqw; --s: 1.06; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .portada__marca img {
-    animation: aparecer 900ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both;
+.portada__desliza { display: none; }
+
+/* ---------- Recorrido con el scroll ----------
+   --p va de 0 (arriba del todo) a 1 (fin del recorrido). Lo mueve una
+   animación ligada al scroll en CSS, o js/site.js en navegadores sin ella.
+   Cada capa calcula su propio avance --t a partir de --p. */
+
+.recorrido .portada { height: 280vh; height: 280svh; }
+@media (min-width: 48em) and (min-aspect-ratio: 5/4) {
+  .recorrido .portada { height: 250vh; height: 250svh; }
+}
+
+.recorrido .portada__foto img {
+  scale: calc(1.12 - var(--p) * 0.12);
+  animation: acercar 2000ms var(--salida) both;
+}
+
+.recorrido .portada__marca {
+  --t: clamp(0, var(--p) / 0.3, 1);
+  --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  translate: 0 calc((1 - var(--e)) * (50cqh - var(--marca-top) - var(--marca) * 0.4255));
+  scale: calc(1 + (1 - var(--e)) * 0.4);
+}
+.recorrido .portada__marca img { animation: aparecer 1200ms var(--salida) 200ms both; }
+
+/* Cada músico entra en un tramo largo del scroll (--a: dónde empieza; 0.42: cuánto
+   dura) y los tramos se solapan, para que la entrada vaya al paso del dedo.
+   --e suaviza el principio y el final del tramo. */
+.recorrido .musico {
+  --t: clamp(0, (var(--p) - var(--a)) / 0.42, 1);
+  --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  opacity: clamp(0, var(--e) * 1.6, 1);
+  translate: 0 calc((1 - var(--e)) * 15cqh);
+  scale: calc(0.95 + var(--e) * 0.05);
+  transform-origin: 50% 100%;
+}
+.recorrido .musico--2 { --a: 0.08; }
+.recorrido .musico--3 { --a: 0.16; }
+.recorrido .musico--1 { --a: 0.26; }
+.recorrido .musico--4 { --a: 0.34; }
+
+.recorrido .portada__escenario::before { opacity: clamp(0, (var(--p) - 0.08) / 0.3, 1); }
+
+/* Una línea que invita a bajar; desaparece al empezar */
+.recorrido .portada__desliza {
+  display: block;
+  z-index: 4;
+  place-self: end center;
+  width: 1px;
+  height: 3.5rem;
+  margin-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  background: var(--oro);
+  opacity: clamp(0, 1 - var(--p) * 10, 1);
+  transform-origin: top;
+  animation: desliza 2400ms cubic-bezier(0.65, 0, 0.35, 1) 1400ms infinite both;
+}
+
+.recorrido .portada__foto img,
+.recorrido .musico,
+.recorrido .portada__marca { will-change: translate, scale, opacity; }
+
+@keyframes acercar {
+  from { opacity: 0; transform: scale(1.08); }
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes desliza {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  50%  { transform: scaleY(1); transform-origin: top; }
+  50.1% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+@supports (animation-timeline: view()) {
+  .recorrido .portada {
+    animation: recorrer linear both;
+    animation-timeline: view();
+    animation-range: contain 0% contain 100%;
   }
-  @keyframes aparecer {
-    from { opacity: 0; transform: translateY(6px); }
+  @keyframes recorrer {
+    to { --p: 1; }
   }
 }
 
@@ -167,15 +342,12 @@ a:focus-visible,
   column-gap: 1.25rem;
   row-gap: 1.25rem;
   align-items: start;
-  padding: 0 var(--margen) var(--seccion);
+  padding: clamp(2.5rem, 6vw, 6rem) var(--margen) var(--seccion);
 }
 
 .capitulo__portada {
   grid-column: 1;
   grid-row: 1 / span 2;
-  margin-top: -1rem;
-  position: relative;
-  z-index: 3;
   max-width: 11rem;
 }
 .capitulo__portada img {
@@ -190,16 +362,7 @@ a:focus-visible,
   grid-column: 2;
   grid-row: 1;
   align-self: end;
-  padding-top: 1.25rem;
-  color: var(--oro);
-  font-size: 0.75rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-@media (min-width: 60em) {
-  .capitulo__numero { font-size: 0.8125rem; letter-spacing: 0.32em; }
+  padding-top: 0.5rem;
 }
 .capitulo__numero::after {
   content: "";
@@ -213,24 +376,25 @@ a:focus-visible,
 .capitulo__titulo {
   grid-column: 2;
   grid-row: 2;
-  font-weight: 400;
-  font-size: clamp(1.375rem, 1.05rem + 2.2vw, 2.25rem);
-  line-height: 1.12;
+  font-size: clamp(1.625rem, 1.2rem + 2.4vw, 2.5rem);
+  line-height: 1.08;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .capitulo__letra {
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 3;
   color: var(--papel-suave);
-  max-width: 34ch;
+  font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  max-width: 30ch;
   text-wrap: pretty;
 }
 
 .capitulo__accion {
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -252,33 +416,32 @@ a:focus-visible,
   }
   .capitulo__portada {
     grid-row: 1 / span 4;
-    margin-top: -9rem;
     max-width: none;
   }
   .capitulo__numero,
   .capitulo__titulo,
   .capitulo__letra,
   .capitulo__accion { grid-column: 2; }
-  .capitulo__numero { grid-row: 1; padding-top: 2.25rem; }
-  .capitulo__titulo { grid-row: 2; margin-top: 1.25rem; font-size: clamp(2.5rem, 1rem + 2.9vw, 3.75rem); line-height: 1.08; letter-spacing: -0.015em; max-width: 14ch; }
-  .capitulo__accion { grid-row: 3; margin-top: 1.75rem; }
-  .capitulo__letra  { grid-row: 4; margin-top: 1.5rem; max-width: 40rem; align-self: start; }
+  .capitulo__numero { grid-row: 1; padding-top: 1.5rem; font-size: 0.8125rem; }
+  .capitulo__titulo { grid-row: 2; margin-top: 1.25rem; font-size: clamp(2.75rem, 1rem + 3.4vw, 4.25rem); line-height: 1.02; letter-spacing: -0.02em; max-width: 13ch; }
+  .capitulo__letra  { grid-row: 3; margin-top: 2rem; }
+  .capitulo__accion { grid-row: 4; margin-top: 1.75rem; align-self: start; }
 }
 
 /* ---------- Botón (esquina doblada, como una página marcada) ---------- */
 
 .boton {
   --relleno: var(--oro);
-  --texto: var(--negro);
+  --texto-boton: var(--negro);
   --doblez: 0.68em;
   position: relative;
   isolation: isolate;
   display: inline-block;
   min-block-size: 3.125em;
   padding: 0.85em 1.75em 0.8em 1.35em;
-  color: var(--texto);
-  font-size: 1.0625rem;
-  font-weight: 700;
+  color: var(--texto-boton);
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.3;
   text-decoration: none;
   touch-action: manipulation;
@@ -301,7 +464,7 @@ a:focus-visible,
   z-index: -1;
   width: 1.12em;
   height: 1.12em;
-  background: color-mix(in srgb, var(--relleno) 58%, var(--texto));
+  background: color-mix(in srgb, var(--relleno) 58%, var(--texto-boton));
   clip-path: polygon(0 0, 100% 0, 0 100%);
   transform-origin: bottom right;
   transform: scale(0.6);
@@ -350,10 +513,9 @@ a:focus-visible,
 .directo[hidden] { display: none; }
 
 .directo__fecha {
-  font-weight: 400;
-  font-size: min(clamp(2.5rem, 1.2rem + 9vw, 9.5rem), 15vw);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  font-size: min(clamp(2.75rem, 1.2rem + 9.5vw, 10rem), 15.5vw);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
 }
 
 .directo__info {
@@ -390,10 +552,9 @@ a:focus-visible,
 }
 
 .banda__titulo {
-  font-weight: 400;
-  font-size: clamp(2rem, 1.4rem + 2.8vw, 3.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   max-width: 10ch;
 }
 
@@ -453,7 +614,7 @@ a:focus-visible,
 
 .pie__contacto p { color: var(--papel-suave); font-size: 0.9375rem; }
 .pie__correo {
-  font-size: clamp(1.0625rem, 0.9rem + 1vw, 1.5rem);
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem);
   text-decoration-color: var(--oro);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;

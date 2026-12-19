@@ -10,7 +10,7 @@ css/site.css        estilos (colores y tipografía de la marca, arriba del todo)
 js/site.js          cambia textos según la fecha (pre-save → escuchar, ocultar conciertos pasados)
 assets/brand/       logotipo, sello e isotipo en SVG, favicon
 assets/img/         fotos optimizadas (AVIF + JPG)
-assets/fonts/       Libre Baskerville (licencia OFL)
+assets/fonts/       Fraunces e Inter, las de Perdido Godot (licencia OFL)
 assets/docs/        dossier de prensa en PDF
 CNAME               dominio para GitHub Pages
 ```
@@ -29,6 +29,16 @@ Cada canción es un capítulo, y cada capítulo es un bloque `<article class="ca
    - las rutas de las imágenes y el texto `alt`.
 
 Hasta la fecha de estreno el botón dice «Hacer pre-save». Desde ese día cambia solo a «Escuchar», y la frase de la fecha cambia por la de `data-despues`.
+
+## La portada
+
+La portada es una escena que se queda fija mientras se hace scroll: primero el logotipo grande sobre la foto del viajero; al bajar, el logotipo sube y entran los músicos (primero batería y guitarra, luego voz y guitarra); después sigue la página. Todo está en `css/site.css`, en los apartados «Portada» y «Recorrido con el scroll»:
+
+- Largo del recorrido: `.recorrido .portada { height: 280svh }` (móvil) y `250svh` (escritorio). Más alto = más lento.
+- Cuándo entra cada músico: `--a` en `.recorrido .musico--1` … `--4` (0 = arriba del todo, 1 = fin del recorrido).
+- Dónde queda cada músico: `--cx` (horizontal) y `--s` (tamaño) en `.musico--1` … `--4`, con una versión para móvil y otra para escritorio.
+
+Si el sistema pide reducir el movimiento, se ve directamente la escena final, sin recorrido.
 
 ## Conciertos
 
@@ -61,4 +71,4 @@ y entra en <http://localhost:8000>.
 
 ## Créditos
 
-Identidad visual y fotografía de portada: diseñador de la banda. Fotos en directo: archivo de la banda. Tipografía: Libre Baskerville, de Impallari Type (SIL Open Font License, ver `assets/fonts/OFL.txt`).
+Identidad visual y fotografía de portada: diseñador de la banda. Fotos en directo: archivo de la banda. Tipografía: Fraunces (Undercase Type) e Inter (Rasmus Andersson), ambas con SIL Open Font License (ver `assets/fonts/OFL-Fraunces.txt` y `assets/fonts/OFL-Inter.txt`).
