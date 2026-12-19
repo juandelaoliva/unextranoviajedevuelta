@@ -725,11 +725,12 @@ a:focus-visible,
   color: var(--papel-suave);
   font-size: 0.8125rem;
 }
+.pie__junto { white-space: nowrap; }
 .pie__corazon {
   display: inline-block;
   width: 0.95em;
   height: 0.95em;
-  margin-inline: 0.1em;
+  margin-left: 0.4em;
   vertical-align: -0.12em;
   color: var(--oro);
 }
