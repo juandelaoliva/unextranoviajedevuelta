@@ -725,7 +725,15 @@ a:focus-visible,
   color: var(--papel-suave);
   font-size: 0.8125rem;
 }
-.pie__credito {
+.pie__corazon {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-inline: 0.1em;
+  vertical-align: -0.12em;
+  color: var(--oro);
+}
+.pie__credito a {
   display: inline-block;
   padding-block: 0.4rem;
   text-decoration-color: color-mix(in oklab, var(--oro) 70%, transparent);
@@ -734,7 +742,7 @@ a:focus-visible,
   transition: color 160ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
-  .pie__credito:hover { color: var(--papel); }
+  .pie__credito a:hover { color: var(--papel); }
 }
 
 @media (min-width: 60em) {
