@@ -1,6 +1,6 @@
 /* Un extraño viaje de vuelta — estilos
    Colores y tipografía de la identidad de marca:
-   azul noche, dorado y Baskerville (Libre Baskerville en web). */
+   negro, dorado y Baskerville (Libre Baskerville en web), como en la identidad del diseñador. */
 
 @font-face {
   font-family: "Libre Baskerville";
@@ -18,10 +18,10 @@
 }
 
 :root {
-  --noche: #111723;
+  --negro: #121212;
   --oro: #f9b233;
-  --papel: #f5f1e6;
-  --papel-suave: color-mix(in oklab, var(--papel) 72%, var(--noche));
+  --papel: #f2f0eb;
+  --papel-suave: color-mix(in oklab, var(--papel) 72%, var(--negro));
   --margen: clamp(1.25rem, 5vw, 4.5rem);
   --seccion: clamp(5rem, 11vw, 9.5rem);
   --serif: "Libre Baskerville", Baskerville, "Baskerville Old Face", Georgia, serif;
@@ -39,7 +39,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--noche);
+  background: var(--negro);
   color: var(--papel);
   font-family: var(--serif);
   font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
@@ -60,20 +60,30 @@ a:focus-visible,
   outline-offset: 4px;
 }
 
-::selection { background: var(--oro); color: var(--noche); }
+::selection { background: var(--oro); color: var(--negro); }
 
-/* ---------- Portada ---------- */
+/* ---------- Portada: el viajero, los cuatro y el logotipo ----------
+   Cada músico es un recorte con transparencia. Para que los cuatro salgan a
+   la misma escala, se coloca cada imagen a partir de su cabeza:
+     --hw   ancho de la cabeza / ancho de la imagen
+     --hcx  centro de la cabeza / ancho de la imagen
+     --hty  parte de arriba de la cabeza / ancho de la imagen
+   y la escena decide dónde va cada cabeza (--cx), a qué altura (--linea)
+   y de qué tamaño (--cabeza × --s). Todo en cqw (ancho de la escena). */
 
 .portada {
   position: relative;
-  display: grid;
-  place-items: center;
-  height: clamp(17rem, 46svh, 26rem);
   overflow: hidden;
   background: #0b0b0b;
 }
-@media (min-width: 60em) {
-  .portada { height: clamp(24rem, 56svh, 44rem); }
+.portada::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 32%;
+  background: linear-gradient(to bottom, rgb(18 18 18 / 0), var(--negro));
+  pointer-events: none;
 }
 
 .portada__foto,
@@ -86,15 +96,62 @@ a:focus-visible,
 .portada__foto img {
   object-fit: cover;
   object-position: 46% 50%;
+  filter: brightness(0.72);
 }
 
-.portada__marca {
+.escena {
+  --cabeza: 21cqw;
+  --linea: 52cqw;
   position: relative;
-  width: min(clamp(11.5rem, 26vw, 22rem), 78vw);
+  aspect-ratio: 0.98;
+  max-width: 105rem;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.musico {
+  --ancho: calc(var(--cabeza) * var(--s, 1) / var(--hw));
+  position: absolute;
+  width: var(--ancho);
+  left: calc(var(--cx) - var(--hcx) * var(--ancho));
+  top: calc(var(--linea) + var(--dy, 0cqw) - var(--hty) * var(--ancho));
+}
+.musico img { width: 100%; height: auto; }
+
+.musico--1 { --hw: 0.339; --hcx: 0.423; --hty: 0.335; --cx: 19cqw; --s: 1.3; --dy: 3cqw; z-index: 1; }
+.musico--2 { --hw: 0.292; --hcx: 0.541; --hty: 0.372; --cx: 42cqw; z-index: 0; }
+.musico--3 { --hw: 0.227; --hcx: 0.546; --hty: 0.248; --cx: 63cqw; z-index: 0; }
+.musico--4 { --hw: 0.319; --hcx: 0.502; --hty: 0.143; --cx: 85cqw; --s: 1.05; z-index: 1; }
+
+.portada__marca {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 6cqw;
+  width: 42cqw;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 44em) {
+  .escena {
+    --cabeza: 8.6cqw;
+    --linea: 10cqw;
+    aspect-ratio: 2.6;
+  }
+  .musico--1 { --cx: 42cqw; --s: 1.35; --dy: 6cqw; }
+  .musico--2 { --cx: 57cqw; }
+  .musico--3 { --cx: 72cqw; }
+  .musico--4 { --cx: 88cqw; --s: 1.1; --dy: 3.5cqw; }
+  .portada__marca {
+    left: 6cqw;
+    top: 7cqw;
+    width: 19cqw;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portada__marca {
+  .portada__marca img {
     animation: aparecer 900ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both;
   }
   @keyframes aparecer {
@@ -108,16 +165,17 @@ a:focus-visible,
   display: grid;
   grid-template-columns: minmax(0, 36%) minmax(min-content, 1fr);
   column-gap: 1.25rem;
-  row-gap: 1.5rem;
-  align-items: end;
+  row-gap: 1.25rem;
+  align-items: start;
   padding: 0 var(--margen) var(--seccion);
 }
 
 .capitulo__portada {
   grid-column: 1;
-  grid-row: 1;
-  margin-top: -3.5rem;
+  grid-row: 1 / span 2;
+  margin-top: -1rem;
   position: relative;
+  z-index: 3;
   max-width: 11rem;
 }
 .capitulo__portada img {
@@ -132,6 +190,7 @@ a:focus-visible,
   grid-column: 2;
   grid-row: 1;
   align-self: end;
+  padding-top: 1.25rem;
   color: var(--oro);
   font-size: 0.75rem;
   letter-spacing: 0.24em;
@@ -152,18 +211,18 @@ a:focus-visible,
 }
 
 .capitulo__titulo {
-  grid-column: 1 / -1;
+  grid-column: 2;
+  grid-row: 2;
   font-weight: 400;
-  font-size: clamp(2rem, 1.3rem + 3.4vw, 4.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.375rem, 1.05rem + 2.2vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   text-wrap: balance;
-  max-width: 14ch;
 }
 
 .capitulo__letra {
   grid-column: 1 / -1;
-  order: 2;
+  grid-row: 4;
   color: var(--papel-suave);
   max-width: 34ch;
   text-wrap: pretty;
@@ -171,7 +230,7 @@ a:focus-visible,
 
 .capitulo__accion {
   grid-column: 1 / -1;
-  order: 1;
+  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -201,16 +260,16 @@ a:focus-visible,
   .capitulo__letra,
   .capitulo__accion { grid-column: 2; }
   .capitulo__numero { grid-row: 1; padding-top: 2.25rem; }
-  .capitulo__titulo { grid-row: 2; margin-top: 1.25rem; font-size: clamp(2.5rem, 1rem + 2.9vw, 3.75rem); }
-  .capitulo__letra  { grid-row: 3; margin-top: 1rem; max-width: 40rem; }
-  .capitulo__accion { grid-row: 4; margin-top: 1.75rem; align-self: start; }
+  .capitulo__titulo { grid-row: 2; margin-top: 1.25rem; font-size: clamp(2.5rem, 1rem + 2.9vw, 3.75rem); line-height: 1.08; letter-spacing: -0.015em; max-width: 14ch; }
+  .capitulo__accion { grid-row: 3; margin-top: 1.75rem; }
+  .capitulo__letra  { grid-row: 4; margin-top: 1.5rem; max-width: 40rem; align-self: start; }
 }
 
 /* ---------- Botón (esquina doblada, como una página marcada) ---------- */
 
 .boton {
   --relleno: var(--oro);
-  --texto: var(--noche);
+  --texto: var(--negro);
   --doblez: 0.68em;
   position: relative;
   isolation: isolate;
@@ -321,28 +380,13 @@ a:focus-visible,
   .directo__info { padding-bottom: 0.6rem; }
 }
 
-/* ---------- Las cuatro palabras ---------- */
-
-.palabras {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: #000;
-}
-.palabras img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
-@media (min-width: 44em) {
-  .palabras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
 /* ---------- La banda ---------- */
 
 .banda {
   display: grid;
   gap: 2.5rem;
   padding: var(--seccion) var(--margen);
+  border-top: 1px solid color-mix(in oklab, var(--papel) 12%, transparent);
 }
 
 .banda__titulo {
